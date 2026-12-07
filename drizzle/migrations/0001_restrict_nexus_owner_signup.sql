@@ -1,0 +1,2 @@
+CREATE FUNCTION public.nexus_check_owner_signup() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$ BEGIN IF lower(NEW.email) <> 'chanelfx14@gmail.com' THEN RAISE EXCEPTION 'This is a private single-owner command center.'; END IF; RETURN NEW; END; $$;
+CREATE TRIGGER nexus_owner_signup BEFORE INSERT ON auth.users FOR EACH ROW EXECUTE FUNCTION public.nexus_check_owner_signup();

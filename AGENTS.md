@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## NEXUS architecture
+- Keep the managed TanStack Start route structure; the workspace modules use validated URL search state so views remain shareable.
+- All private data operations use authenticated server functions and owner-scoped RLS; never accept user ownership from a client payload.
+- `nexus_records` is a typed module record store; validate payloads before every write, with common finance rules in `nexus-data.ts`.
+- Vault encryption uses Web Crypto in the browser; derived keys live only in memory, hidden payloads never enter AI context, and locked exports must refuse hidden records.
+- Public sample data is explicitly labeled and never saved or used for AI; authenticated sessions use only real owner records.
