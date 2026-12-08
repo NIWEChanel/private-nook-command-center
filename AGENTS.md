@@ -35,3 +35,5 @@ use the editor.
 - `nexus_records` is a typed module record store; validate payloads before every write, with common finance rules in `nexus-data.ts`.
 - Vault encryption uses Web Crypto in the browser; derived keys live only in memory, hidden payloads never enter AI context, and locked exports must refuse hidden records.
 - Public sample data is explicitly labeled and never saved or used for AI; authenticated sessions use only real owner records.
+- The index route is the public login surface; mount the workspace only after Cloud Auth verifies the owner. Keep all records exclusively in authenticated owner-scoped operations, never bundle sample records.
+- Password updates use Cloud Auth with the current password; never ship shared credentials or custom account-provisioning endpoints.
