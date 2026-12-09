@@ -31,11 +31,13 @@ use the editor.
 
 ## NEXUS architecture
 - Keep the managed TanStack Start route structure; the workspace modules use validated URL search state so views remain shareable.
-- All private data operations use authenticated server functions and owner-scoped RLS; never accept user ownership from a client payload.
+- Workspace operations use nexus-api.ts with verified owner sessions and owner-scoped RLS so external hosts need no private runtime key; never accept ownership from input.
 - `nexus_records` is a typed module record store; validate payloads before every write, with common finance rules in `nexus-data.ts`.
 - Vault encryption uses Web Crypto in the browser; derived keys live only in memory, hidden payloads never enter AI context, and locked exports must refuse hidden records.
-- Public sample data is explicitly labeled and never saved or used for AI; authenticated sessions use only real owner records.
+- Never bundle sample records; authenticated sessions use only real owner records.
 - The index route is the public login surface; mount the workspace only after Cloud Auth verifies the owner. Keep all records exclusively in authenticated owner-scoped operations, never bundle sample records.
 - Password updates use Cloud Auth with the current password; never ship shared credentials or custom account-provisioning endpoints.
 
 - Vercel builds pin the Nitro `vercel` preset only when `VERCEL` is set, so Lovable publishing keeps its default target.
+
+- AI is explicitly off until an independent provider is configured; never send records or ship private AI keys to the browser.
