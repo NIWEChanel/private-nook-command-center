@@ -37,3 +37,5 @@ use the editor.
 - Public sample data is explicitly labeled and never saved or used for AI; authenticated sessions use only real owner records.
 - The index route is the public login surface; mount the workspace only after Cloud Auth verifies the owner. Keep all records exclusively in authenticated owner-scoped operations, never bundle sample records.
 - Password updates use Cloud Auth with the current password; never ship shared credentials or custom account-provisioning endpoints.
+
+- Vercel builds pin the Nitro `vercel` preset only when `VERCEL` is set, so Lovable publishing keeps its default target.
