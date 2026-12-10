@@ -6,10 +6,13 @@ import {
   useRouter,
   HeadContent,
   Scripts,
+  ClientOnly,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
+// @ts-expect-error The supplied JSX component is outside the TypeScript project.
+import HackLoader from "../components/HackLoader.jsx";
 import { supabase } from "@/integrations/supabase/client";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -114,6 +117,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  const [booted, setBooted] = useState(false);
   return (
     <html lang="en">
       <head>
@@ -121,6 +125,9 @@ function RootShell({ children }: { children: ReactNode }) {
       </head>
       <body>
         {children}
+        <ClientOnly>
+          {!booted && <HackLoader duration={120} onDone={() => setBooted(true)} />}
+        </ClientOnly>
         <Scripts />
       </body>
     </html>
