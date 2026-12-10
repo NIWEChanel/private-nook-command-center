@@ -36,6 +36,7 @@ export function OwnerLogin() {
       <button className="primary-button full" disabled={busy}><LockKeyhole size={16}/>{busy?'AUTHENTICATING...':'SIGN IN →'}</button>
     </form>
     <p className="dialog-footnote">NO PUBLIC REGISTRATION · NO SHARED ACCESS</p>
+    <details className="install-nexus"><summary>Install NEXUS on your device</summary><p>Open the published site in your browser. On iPhone or iPad, choose Share → Add to Home Screen. On Android or desktop, choose Install app or Add to Home Screen from your browser menu.</p><p>An internet connection is required. Owner sign-in still protects your workspace.</p></details>
   </section><p className="owner-login-footer">PROTECT YOUR TIME. COMPOUND YOUR PROGRESS.</p></main>;
 }
 

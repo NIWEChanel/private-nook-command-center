@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { supabase } from '@/integrations/supabase/client';
 import { isOwner } from './nexus-access';
+import { attachmentSchema } from './nexus-attachments';
 
 async function ownerContext() {
  const {data,error}=await supabase.auth.getUser();
@@ -8,7 +9,7 @@ async function ownerContext() {
  return {supabase,userId:data.user.id};
 }
 
-const recordSchema=z.object({id:z.string().uuid().optional(),module:z.enum(['finance','tasks','budget','portfolio','notes','goals','invoices']),title:z.string().trim().min(1).max(200),category:z.string().max(50),data:z.object({amount:z.number().nonnegative().optional(),currency:z.enum(['USD','RWF']).optional(),type:z.enum(['income','expense','loss']).optional(),date:z.string().optional(),status:z.string().optional(),priority:z.string().optional(),notes:z.string().max(10000).optional(),hours:z.number().nonnegative().optional(),spent:z.number().nonnegative().optional(),pair:z.string().optional(),lot:z.number().nonnegative().optional(),entry:z.number().nonnegative().optional(),exit:z.number().nonnegative().optional(),strategy:z.string().optional(),emotion:z.string().optional(),url:z.string().optional(),tags:z.string().optional(),target:z.number().optional(),recurring:z.string().optional()}),hidden:z.boolean(),encrypted:z.string().nullable()});
+const recordSchema=z.object({id:z.string().uuid().optional(),module:z.enum(['finance','tasks','budget','portfolio','notes','goals','invoices']),title:z.string().trim().min(1).max(200),category:z.string().max(50),data:z.object({attachments:z.array(attachmentSchema).max(5).optional(),amount:z.number().nonnegative().optional(),currency:z.enum(['USD','RWF']).optional(),type:z.enum(['income','expense','loss']).optional(),date:z.string().optional(),status:z.string().optional(),priority:z.string().optional(),notes:z.string().max(10000).optional(),hours:z.number().nonnegative().optional(),spent:z.number().nonnegative().optional(),pair:z.string().optional(),lot:z.number().nonnegative().optional(),entry:z.number().nonnegative().optional(),exit:z.number().nonnegative().optional(),strategy:z.string().optional(),emotion:z.string().optional(),url:z.string().optional(),tags:z.string().optional(),target:z.number().optional(),recurring:z.string().optional()}),hidden:z.boolean(),encrypted:z.string().nullable()});
 export async function loadWorkspace(){
  const context=await ownerContext();
  const [records,profile,vault,audit]=await Promise.all([context.supabase.from('nexus_records').select('*').eq('user_id',context.userId).order('created_at',{ascending:false}).limit(1000),context.supabase.from('profiles').select('*').eq('id',context.userId).single(),context.supabase.from('nexus_vault').select('*').eq('user_id',context.userId).maybeSingle(),context.supabase.from('nexus_audit').select('*').eq('user_id',context.userId).order('created_at',{ascending:false}).limit(20)]);
@@ -17,12 +18,13 @@ export async function loadWorkspace(){
 }
 export async function saveRecord(input:{data:z.input<typeof recordSchema>}){
  const data=recordSchema.parse(input.data);const context=await ownerContext();
+ if(data.data.attachments?.some(file=>!file.path.startsWith(`${context.userId}/`) || file.encrypted)) throw new Error('Attachments must belong to the owner; encrypted files must stay in hidden records.');
  if(data.hidden && (!data.encrypted || data.title!=='Encrypted record' || Object.keys(data.data).length)) throw new Error('Hidden records must be encrypted before saving.');
  const payload={module:data.module,title:data.title,category:data.category,data:data.data,hidden:data.hidden,encrypted:data.encrypted,user_id:context.userId,updated_at:new Date().toISOString()};
- const result=data.id ? await context.supabase.from('nexus_records').update(payload).eq('id',data.id).eq('user_id',context.userId) : await context.supabase.from('nexus_records').insert(payload);
+ const result=data.id ? await context.supabase.from('nexus_records').update(payload).eq('id',data.id).eq('user_id',context.userId).select('id').single() : await context.supabase.from('nexus_records').insert(payload).select('id').single();
  if(result.error) throw new Error('Your record could not be saved.');
  await context.supabase.from('nexus_audit').insert({user_id:context.userId,action:data.id?'record.update':'record.create'});
- return {ok:true};
+ return {ok:true,id:result.data?.id};
 }
 const trashRecordSchema=z.object({id:z.string().uuid(),restore:z.boolean()});
 export async function trashRecord(input:{data:z.input<typeof trashRecordSchema>}){

@@ -1,5 +1,5 @@
-# Independent hosting
-- [x] Remove private Lovable-key dependencies from workspace actions; keep the assistant off.
-- [x] Repair incomplete validation and activity-log calls blocking the build.
-- [x] Verify owner protection, hidden-record validation, and direct action imports with tests.
-- [x] Document external deployment and remaining Cloud dependency.
+# Attachments and installable app
+- [ ] Add private owner-scoped file storage and record attachment controls.
+- [ ] Preserve vault encryption for hidden record attachments.
+- [ ] Add manifest and home-screen icons without offline caching.
+- [ ] Verify attachment rules, downloads, and install metadata.

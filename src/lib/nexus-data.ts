@@ -1,5 +1,6 @@
+import type { Attachment } from './nexus-attachments';
 export type Module = 'finance' | 'tasks' | 'budget' | 'portfolio' | 'notes' | 'goals' | 'invoices';
-export type RecordData = { amount?: number; currency?: string; type?: string; date?: string; status?: string; priority?: string; notes?: string; hours?: number; spent?: number; pair?: string; lot?: number; entry?: number; exit?: number; strategy?: string; emotion?: string; url?: string; tags?: string; target?: number; recurring?: string };
+export type RecordData = { attachments?: Attachment[]; amount?: number; currency?: string; type?: string; date?: string; status?: string; priority?: string; notes?: string; hours?: number; spent?: number; pair?: string; lot?: number; entry?: number; exit?: number; strategy?: string; emotion?: string; url?: string; tags?: string; target?: number; recurring?: string };
 export type NexusRecord = { id: string; module: string; title: string; category: string; data: RecordData; hidden: boolean; encrypted: string | null; deleted_at: string | null };
 export const money = (n: number, currency = 'USD') => new Intl.NumberFormat('en-US', { style: 'currency', currency, maximumFractionDigits: 0 }).format(n);
 export function totals(records: NexusRecord[], month: string, currency: string) {

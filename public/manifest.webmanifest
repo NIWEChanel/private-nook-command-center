@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "NEXUS//OS — Private Command Center",
+  "short_name": "NEXUS",
+  "description": "Your private work, wealth and life command center.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0d1411",
+  "theme_color": "#0d1411",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

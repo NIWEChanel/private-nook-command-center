@@ -41,3 +41,5 @@ use the editor.
 - Vercel builds pin the Nitro `vercel` preset only when `VERCEL` is set, so Lovable publishing keeps its default target.
 
 - AI is explicitly off until an independent provider is configured; never send records or ship private AI keys to the browser.
+- Record attachments use private Cloud Storage with verified owner folders and metadata inside record data; hidden files use binary AES-GCM and metadata stays in the encrypted record so filenames and content remain private.
+- Installability uses a manifest and icons only, with no service worker or offline cache, to avoid persisting private workspace data and stale preview bundles.

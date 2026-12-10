@@ -31,4 +31,12 @@ describe('Independent workspace operations', () => {
     expect(result.answer).toContain('AI assistant is off. No records are sent to an AI service.');
     expect(from).not.toHaveBeenCalled();
   });
+
+  it('rejects attachments outside the verified owner folder before saving', async () => {
+    await expect(saveRecord({ data: {
+      module: 'notes', title: 'Receipt', category: 'Other', hidden: false, encrypted: null,
+      data: { attachments: [{ path: 'other-id/12345678-abcd', name: 'receipt.txt', size: 12, type: 'text/plain', encrypted: false }] },
+    } })).rejects.toThrow('Attachments must belong to the owner');
+    expect(from).not.toHaveBeenCalled();
+  });
 });

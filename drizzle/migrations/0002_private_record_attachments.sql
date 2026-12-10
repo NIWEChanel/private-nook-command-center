@@ -1,0 +1,3 @@
+CREATE POLICY "NEXUS owner reads attachments" ON storage.objects FOR SELECT TO authenticated USING (bucket_id = 'nexus-attachments' AND (storage.foldername(name))[1] = (SELECT auth.uid())::text AND (SELECT auth.jwt()->>'email') = 'chanelfx14@gmail.com');
+CREATE POLICY "NEXUS owner uploads attachments" ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id = 'nexus-attachments' AND (storage.foldername(name))[1] = (SELECT auth.uid())::text AND (SELECT auth.jwt()->>'email') = 'chanelfx14@gmail.com');
+CREATE POLICY "NEXUS owner removes attachments" ON storage.objects FOR DELETE TO authenticated USING (bucket_id = 'nexus-attachments' AND (storage.foldername(name))[1] = (SELECT auth.uid())::text AND (SELECT auth.jwt()->>'email') = 'chanelfx14@gmail.com');
