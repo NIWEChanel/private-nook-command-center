@@ -24,3 +24,9 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+## External hosting
+
+Workspace actions use authenticated browser requests to Lovable Cloud, not private Lovable API keys or server-function transport. The assistant is off. Login and stored records still depend on Lovable Cloud and its owner-scoped access policies.
+
+For Vercel, use the Other framework preset and the repository's `vercel.json` commands. Configure `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` with this project's public Cloud connection values before building; never use a private key in either variable. The `VERCEL` environment selects the Vercel server output without changing Lovable publishing.
