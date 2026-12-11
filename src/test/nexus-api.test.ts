@@ -26,6 +26,26 @@ describe('Independent workspace operations', () => {
     expect(from).not.toHaveBeenCalled();
   });
 
+  it('refuses a hidden record carrying only undefined-valued plaintext fields', async () => {
+    await expect(saveRecord({ data: {
+      module: 'finance', title: 'Encrypted record', category: 'Private',
+      data: { currency: undefined, type: undefined }, hidden: true, encrypted: 'aW5pdg==.Y2lwaGVy',
+    } })).rejects.toThrow('Hidden records must be encrypted before saving.');
+    expect(from).not.toHaveBeenCalled();
+  });
+
+  it('saves a hidden record whose plaintext lives only in the ciphertext', async () => {
+    from.mockImplementation((table: string) => table === 'nexus_records'
+      ? { insert: () => ({ select: () => ({ single: async () => ({ data: { id: 'record-id' }, error: null }) }) }) }
+      : { insert: async () => ({ error: null }) });
+    const result = await saveRecord({ data: {
+      module: 'notes', title: 'Encrypted record', category: 'Private',
+      data: {}, hidden: true, encrypted: 'aW5pdg==.Y2lwaGVy',
+    } });
+    expect(result).toEqual({ ok: true, id: 'record-id' });
+    expect(from).toHaveBeenCalledWith('nexus_records');
+  });
+
   it('keeps the assistant off without reading any records', async () => {
     const result = await askAssistant({ data: { question: 'Summarize my records', month: '2026-12' } });
     expect(result.answer).toContain('AI assistant is off. No records are sent to an AI service.');
